@@ -102,7 +102,21 @@ export default class BoxOrderManager extends GObject.Object {
         // AppIndicator/KStatusNotifierItem extension, we loose a bunch of type
         // safety here.
         // https://github.com/ubuntu/gnome-shell-extension-appindicator
-        const appIndicator = (indicatorContainer.get_child() as any)._indicator;
+        const child = indicatorContainer.get_child();
+        
+        // Check if the child exists and has the _indicator property
+        // If not, this is likely not a real AppIndicator item, so just use the role
+        if (!child || !(child as any)._indicator) {
+            // Return the role as the settings identifier for non-AppIndicator items
+            return role;
+        }
+        
+        const appIndicator = (child as any)._indicator;
+        
+        if (!appIndicator) {
+            // If appIndicator is still undefined, use the role as fallback
+            return role;
+        }
         let application = appIndicator.id;
 
         if (!application && this.#appIndicatorReadyHandlerIdMap) {
